@@ -7,18 +7,8 @@ import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { GSAPTextReveal } from '@/components/animations/GSAPWrapper'
 import { MotionDiv } from '@/components/animations/MotionWrapper'
-import { ArrowLeft, Mail, Phone, Award, BookOpen, Globe } from 'lucide-react'
-
-const fallbackData: Record<string, any> = {
-  'alexander-mensah': { name: 'Alexander Mensah', title: 'Managing Partner', bio: 'Alexander Mensah has been at the helm of Lex Dominion Partners for over 15 years. With more than 30 years in corporate law, he has guided countless businesses through complex mergers, acquisitions, and governance matters.', email: 'a.mensah@lexdominion.com', phone: '+1 (234) 567-891', education: 'J.D., Harvard Law School | B.A. Political Science, Yale University', barAdmissions: 'New York State Bar | U.S. Supreme Court', languages: 'English | French', image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80' },
-  'victoria-adeyemi': { name: 'Victoria Adeyemi', title: 'Senior Partner', bio: 'Victoria Adeyemi is an award-winning litigator known for her tenacity and strategic brilliance in the courtroom.', email: 'v.adeyemi@lexdominion.com', education: 'J.D., Stanford Law School | B.A. Economics, UC Berkeley', barAdmissions: 'California State Bar | New York State Bar', languages: 'English | Yoruba', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80' },
-  'marcus-okafor': { name: 'Marcus Okafor', title: 'Partner', bio: 'Marcus Okafor brings 20 years of real estate law experience.', email: 'm.okafor@lexdominion.com', education: 'J.D., Columbia Law School | B.S. Finance, NYU Stern', barAdmissions: 'New York State Bar | New Jersey State Bar', languages: 'English | Igbo', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80' },
-  'catherine-nkosi': { name: 'Catherine Nkosi', title: 'Partner', bio: 'Catherine Nkosi is a compassionate family law attorney.', email: 'c.nkosi@lexdominion.com', education: 'J.D., Georgetown University Law Center | B.A. Psychology, Howard University', barAdmissions: 'District of Columbia Bar | Maryland State Bar', languages: 'English | Zulu', image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=80' },
-  'jonathan-afolabi': { name: 'Jonathan Afolabi', title: 'Partner', bio: 'Jonathan Afolabi spent 10 years as a federal prosecutor before transitioning to criminal defense.', email: 'j.afolabi@lexdominion.com', education: 'J.D., University of Chicago Law School | B.A. Criminal Justice, Michigan State', barAdmissions: 'Illinois State Bar | Federal Criminal Bar', languages: 'English | Yoruba', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=80' },
-  'sophia-dlamini': { name: 'Sophia Dlamini', title: 'Partner', bio: 'Sophia Dlamini combines engineering and legal expertise for comprehensive IP protection.', email: 's.dlamini@lexdominion.com', education: 'J.D., MIT Sloan/Harvard Law | M.S. Electrical Engineering, MIT', barAdmissions: 'USPTO Patent Bar | Massachusetts State Bar', languages: 'English | Swahili', image: 'https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?w=600&q=80' },
-  'daniel-asante': { name: 'Daniel Asante', title: 'Senior Associate', bio: 'Daniel Asante is a multilingual immigration attorney.', email: 'd.asante@lexdominion.com', education: 'J.D., NYU School of Law | B.A. International Relations, Georgetown', barAdmissions: 'New York State Bar', languages: 'English | Twi | French', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=80' },
-  'amara-osei': { name: 'Amara Osei', title: 'Senior Associate', bio: 'Amara Osei holds both CPA and J.D. credentials.', email: 'a.osei@lexdominion.com', education: 'J.D., University of Pennsylvania Law School | M.S. Accounting, Wharton School', barAdmissions: 'Pennsylvania State Bar | Tax Court', languages: 'English | Twi', image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&q=80' },
-}
+import { ArrowLeft, Mail, Phone, Award, BookOpen, Globe, Scale } from 'lucide-react'
+import { staffProfiles } from '@/lib/team-profiles'
 
 interface TeamMemberDetail {
   id: string
@@ -29,9 +19,15 @@ interface TeamMemberDetail {
   phone?: string | null
   bio?: string | null
   image?: string | null
+  specialty?: string | null
   education?: string | null
   barAdmissions?: string | null
   languages?: string | null
+  services?: { service: { title: string; slug: string } }[]
+}
+
+function initials(name: string) {
+  return name.split(' ').map((n) => n[0]).join('').slice(0, 3).toUpperCase()
 }
 
 function splitField(value?: string | null): string[] {
@@ -54,9 +50,9 @@ export default function TeamMemberPage() {
       })
       .then((data) => setMember(data))
       .catch(() => {
-        const fb = fallbackData[slug]
+        const fb = staffProfiles.find((p) => p.slug === slug)
         if (fb) {
-          setMember({ id: slug, slug, ...fb } as TeamMemberDetail)
+          setMember(fb as TeamMemberDetail)
         } else {
           setNotFound(true)
         }
@@ -75,6 +71,8 @@ export default function TeamMemberPage() {
   const education = splitField(member.education)
   const barAdmissions = splitField(member.barAdmissions)
   const languages = splitField(member.languages)
+  const bioParagraphs = (member.bio || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+  const practiceAreas = member.services?.map((s) => s.service).filter(Boolean) || []
 
   return (
     <>
@@ -83,17 +81,35 @@ export default function TeamMemberPage() {
           <Link href="/team" className="inline-flex items-center gap-2 text-gold-400 hover:text-gold-300 transition-colors mb-8"><ArrowLeft size={18} /> Back to Team</Link>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
             <div className="aspect-[3/4] bg-navy-700 rounded-sm overflow-hidden relative">
-              <Image src={member.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80'} alt={member.name} fill className="object-cover" />
+              {member.image ? (
+                <Image src={member.image} alt={member.name} fill className="object-cover" />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-8xl font-heading font-bold text-gold-400/30">{initials(member.name)}</span>
+                </div>
+              )}
             </div>
             <div className="lg:col-span-2">
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-gold-400 font-medium mb-2">{member.title}</motion.p>
               <GSAPTextReveal text={member.name} tag="h1" className="text-4xl md:text-5xl font-bold text-white mb-2" />
-              <p className="text-white/60 text-lg mb-6">{member.title}</p>
+              {member.specialty && <p className="text-white/60 text-lg mb-6">{member.specialty}</p>}
               <div className="flex flex-wrap gap-4 mb-8">
                 {member.email && <a href={`mailto:${member.email}`} className="flex items-center gap-2 text-gold-400 hover:text-gold-300"><Mail size={18} />{member.email}</a>}
                 {member.phone && <a href={`tel:${member.phone}`} className="flex items-center gap-2 text-gold-400 hover:text-gold-300"><Phone size={18} />{member.phone}</a>}
               </div>
-              {member.bio && <p className="text-white/80 leading-relaxed">{member.bio}</p>}
+              <div className="space-y-4">
+                {bioParagraphs.map((p, i) => <p key={i} className="text-white/80 leading-relaxed">{p}</p>)}
+              </div>
+              {practiceAreas.length > 0 && (
+                <div className="mt-8">
+                  <div className="flex items-center gap-2 mb-3"><Scale size={18} className="text-gold-400" /><h3 className="text-white font-heading font-semibold">Practice Areas</h3></div>
+                  <div className="flex flex-wrap gap-2">
+                    {practiceAreas.map((s) => (
+                      <Link key={s.slug} href={`/services/${s.slug}`} className="px-3 py-1.5 border border-gold-400/40 text-gold-300 text-sm rounded-sm hover:bg-gold-400 hover:text-navy-800 transition-colors">{s.title}</Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -52,6 +52,7 @@ model TeamMember {
   name          String
   slug          String    @unique
   title         String
+  specialty     String?
   email         String?
   phone         String?
   bio           String?   @db.Text

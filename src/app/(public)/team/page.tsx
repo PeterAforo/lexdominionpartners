@@ -7,17 +7,13 @@ import { motion } from 'framer-motion'
 import { GSAPTextReveal } from '@/components/animations/GSAPWrapper'
 import { StaggerContainer, StaggerItem, HoverScale } from '@/components/animations/MotionWrapper'
 import { Mail, Phone, Linkedin } from 'lucide-react'
+import { staffProfiles } from '@/lib/team-profiles'
 
-const fallbackTeam = [
-  { name: 'Alexander Mensah', slug: 'alexander-mensah', title: 'Managing Partner', specialty: 'Corporate Law', image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80' },
-  { name: 'Victoria Adeyemi', slug: 'victoria-adeyemi', title: 'Senior Partner', specialty: 'Litigation', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80' },
-  { name: 'Marcus Okafor', slug: 'marcus-okafor', title: 'Partner', specialty: 'Real Estate', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80' },
-  { name: 'Catherine Nkosi', slug: 'catherine-nkosi', title: 'Partner', specialty: 'Family Law', image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=80' },
-  { name: 'Jonathan Afolabi', slug: 'jonathan-afolabi', title: 'Partner', specialty: 'Criminal Defense', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=80' },
-  { name: 'Sophia Dlamini', slug: 'sophia-dlamini', title: 'Partner', specialty: 'Intellectual Property', image: 'https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?w=600&q=80' },
-  { name: 'Daniel Asante', slug: 'daniel-asante', title: 'Senior Associate', specialty: 'Immigration', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=80' },
-  { name: 'Amara Osei', slug: 'amara-osei', title: 'Senior Associate', specialty: 'Tax Law', image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&q=80' },
-]
+const fallbackTeam = staffProfiles
+
+function initials(name: string) {
+  return name.split(' ').map((n) => n[0]).join('').slice(0, 3).toUpperCase()
+}
 
 interface TeamMemberData {
   id: string
@@ -42,10 +38,10 @@ export default function TeamPage() {
         if (Array.isArray(data) && data.length > 0) {
           setTeam(data)
         } else {
-          setTeam(fallbackTeam as unknown as TeamMemberData[])
+          setTeam(fallbackTeam)
         }
       })
-      .catch(() => setTeam(fallbackTeam as unknown as TeamMemberData[]))
+      .catch(() => setTeam(fallbackTeam))
       .finally(() => setLoaded(true))
   }, [])
 
@@ -77,7 +73,13 @@ export default function TeamPage() {
                   <HoverScale>
                     <Link href={`/team/${member.slug}`} className="group block bg-white rounded-sm overflow-hidden card-hover border border-gray-100">
                       <div className="aspect-[3/4] bg-navy-800 relative overflow-hidden">
-                        <Image src={member.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80'} alt={member.name} fill className="object-cover" />
+                        {member.image ? (
+                          <Image src={member.image} alt={member.name} fill className="object-cover" />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-6xl font-heading font-bold text-gold-400/30">{initials(member.name)}</span>
+                          </div>
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy-900/80" />
                         <div className="absolute bottom-0 left-0 right-0 p-4 max-sm:translate-y-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                           <div className="flex gap-3 justify-center">

@@ -5,7 +5,7 @@ import { Users, Plus, Edit2, Trash2, Save, X, ToggleLeft, ToggleRight } from 'lu
 import toast from 'react-hot-toast'
 import ImageUpload from '@/components/admin/ImageUpload'
 
-const emptyForm = { name: '', slug: '', title: '', email: '', phone: '', bio: '', education: '', barAdmissions: '', languages: '', image: '', order: 0 }
+const emptyForm = { name: '', slug: '', title: '', specialty: '', email: '', phone: '', bio: '', education: '', barAdmissions: '', languages: '', image: '', order: 0 }
 
 export default function AdminTeamPage() {
   const [members, setMembers] = useState<any[]>([])
@@ -29,7 +29,7 @@ export default function AdminTeamPage() {
 
   const startEdit = (m: any) => {
     setEditingId(m.id)
-    setForm({ name: m.name, slug: m.slug, title: m.title, email: m.email || '', phone: m.phone || '', bio: m.bio || '', education: m.education || '', barAdmissions: m.barAdmissions || '', languages: m.languages || '', image: m.image || '', order: m.order })
+    setForm({ name: m.name, slug: m.slug, title: m.title, specialty: m.specialty || '', email: m.email || '', phone: m.phone || '', bio: m.bio || '', education: m.education || '', barAdmissions: m.barAdmissions || '', languages: m.languages || '', image: m.image || '', order: m.order })
     setShowForm(true)
   }
 
@@ -90,6 +90,10 @@ export default function AdminTeamPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
               <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-sm focus:outline-none focus:border-gold-400" placeholder="e.g. Managing Partner" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Specialty</label>
+              <input type="text" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-sm focus:outline-none focus:border-gold-400" placeholder="e.g. Corporate Law, Litigation" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
